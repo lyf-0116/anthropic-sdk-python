@@ -66,6 +66,37 @@ async def test_multi_byte_character_multiple_chunks(
 
 
 @pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
+async def test_arbitrary_byte_splits_match_whole_lines(sync: bool) -> None:
+    content = b'{"foo":true}\r\n{"bar":"\xd0\xb8\xd0\xb7"}\r\n{"baz":false}'
+
+    def body() -> Iterator[bytes]:
+        yield from (content[index : index + 1] for index in range(len(content)))
+
+    iterator = make_jsonl_iterator(content=body(), sync=sync, line_type=object)
+
+    assert await iter_next(iterator) == {"foo": True}
+    assert await iter_next(iterator) == {"bar": "из"}
+    assert await iter_next(iterator) == {"baz": False}
+
+    await assert_empty_iter(iterator)
+
+
+@pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
+async def test_crlf_line_ending_split_between_chunks(sync: bool) -> None:
+    def body() -> Iterator[bytes]:
+        yield b'{"foo":true}\r'
+        yield b'\n{"bar":false}\r'
+        yield b"\n"
+
+    iterator = make_jsonl_iterator(content=body(), sync=sync, line_type=object)
+
+    assert await iter_next(iterator) == {"foo": True}
+    assert await iter_next(iterator) == {"bar": False}
+
+    await assert_empty_iter(iterator)
+
+
+@pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
 async def test_dropped_decoder_lets_go_of_its_iterator_at_once(sync: bool) -> None:
     closed: list[bool] = []
 

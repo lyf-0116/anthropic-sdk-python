@@ -8,6 +8,7 @@ import httpx2
 
 from .._compat import cached_property
 from .._models import construct_type_unchecked
+from .._utils._streams import _LineBuffer
 
 _T = TypeVar("_T")
 
@@ -48,21 +49,18 @@ class JSONLDecoder(Generic[_T]):
         self.http_response.close()
 
     def __decode__(self) -> Iterator[_T]:
-        buf = b""
+        lines = _LineBuffer()
         for chunk in self._raw_iterator:
-            for line in chunk.splitlines(keepends=True):
-                buf += line
-                if buf.endswith((b"\r", b"\n", b"\r\n")):
-                    yield construct_type_unchecked(
-                        value=json.loads(buf),
-                        type_=self._line_type,
-                    )
-                    buf = b""
+            for line in lines.feed(chunk):
+                yield construct_type_unchecked(
+                    value=json.loads(line),
+                    type_=self._line_type,
+                )
 
         # flush
-        if buf:
+        for line in lines.flush():
             yield construct_type_unchecked(
-                value=json.loads(buf),
+                value=json.loads(line),
                 type_=self._line_type,
             )
 
@@ -109,21 +107,18 @@ class AsyncJSONLDecoder(Generic[_T]):
         await self.http_response.aclose()
 
     async def __decode__(self) -> AsyncIterator[_T]:
-        buf = b""
+        lines = _LineBuffer()
         async for chunk in self._raw_iterator:
-            for line in chunk.splitlines(keepends=True):
-                buf += line
-                if buf.endswith((b"\r", b"\n", b"\r\n")):
-                    yield construct_type_unchecked(
-                        value=json.loads(buf),
-                        type_=self._line_type,
-                    )
-                    buf = b""
+            for line in lines.feed(chunk):
+                yield construct_type_unchecked(
+                    value=json.loads(line),
+                    type_=self._line_type,
+                )
 
         # flush
-        if buf:
+        for line in lines.flush():
             yield construct_type_unchecked(
-                value=json.loads(buf),
+                value=json.loads(line),
                 type_=self._line_type,
             )
 

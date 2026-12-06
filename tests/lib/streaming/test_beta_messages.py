@@ -66,6 +66,7 @@ EXPECTED_BASIC_EVENT_TYPES = [
     "text",
     "content_block_stop",
     "message_delta",
+    "message_stop",
 ]
 
 EXPECTED_TOOL_USE_MESSAGE = {
@@ -114,6 +115,7 @@ EXPECTED_TOOL_USE_EVENT_TYPES = [
     "input_json",
     "content_block_stop",
     "message_delta",
+    "message_stop",
 ]
 
 EXPECTED_INCOMPLETE_MESSAGE = {
@@ -175,6 +177,7 @@ EXPECTED_INCOMPLETE_EVENT_TYPES = [
     "content_block_delta",
     "input_json",
     "message_delta",
+    "message_stop",
 ]
 
 EXPECTED_COMPACTION_MESSAGE = {
@@ -205,6 +208,7 @@ EXPECTED_COMPACTION_EVENT_TYPES = [
     "text",
     "content_block_stop",
     "message_delta",
+    "message_stop",
 ]
 
 
@@ -299,6 +303,7 @@ EXPECTED_FALLBACK_EVENT_TYPES = [
     "text",
     "content_block_stop",
     "message_delta",
+    "message_stop",
 ]
 
 
@@ -332,6 +337,7 @@ EXPECTED_SERVER_TOOL_USE_EVENT_TYPES = [
     "text",
     "content_block_stop",
     "message_delta",
+    "message_stop",
 ]
 
 

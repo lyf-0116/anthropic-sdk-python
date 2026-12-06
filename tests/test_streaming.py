@@ -402,6 +402,55 @@ async def test_multi_byte_character_multiple_chunks(
 
 
 @pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
+@pytest.mark.parametrize("trailing_blank_line", [True, False], ids=["blank line", "no blank line"])
+async def test_arbitrary_byte_splits_match_whole_events(
+    sync: bool,
+    trailing_blank_line: bool,
+    client: Anthropic,
+    async_client: AsyncAnthropic,
+) -> None:
+    body = (
+        b'id: 1\r\nevent: message\r\ndata: {"text":"h\xc3\xa9llo"}\r\n\r\n'
+        b'id: 2\r\nevent: message\r\ndata: {"text":"world"}'
+    )
+    if trailing_blank_line:
+        body += b"\r\n\r\n"
+
+    iterator = make_event_iterator(
+        content=iter([body[index : index + 1] for index in range(len(body))]),
+        sync=sync,
+        client=client,
+        async_client=async_client,
+    )
+
+    first = await iter_next(iterator)
+    assert first.event == "message"
+    assert first.id == "1"
+    assert first.json() == {"text": "héllo"}
+
+    second = await iter_next(iterator)
+    assert second.event == "message"
+    assert second.id == "2"
+    assert second.json() == {"text": "world"}
+
+    await assert_empty_iter(iterator)
+
+
+@pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
+async def test_id_only_block_does_not_emit_empty_event(
+    sync: bool,
+    client: Anthropic,
+    async_client: AsyncAnthropic,
+) -> None:
+    def body() -> Iterator[bytes]:
+        yield b"id: 1\n"
+        yield b"\n"
+
+    iterator = make_event_iterator(content=body(), sync=sync, client=client, async_client=async_client)
+    await assert_empty_iter(iterator)
+
+
+@pytest.mark.parametrize("sync", [True, False], ids=["sync", "async"])
 async def test_error_type(
     sync: bool,
     client: Anthropic,

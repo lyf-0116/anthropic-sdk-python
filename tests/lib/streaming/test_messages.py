@@ -86,6 +86,7 @@ def assert_basic_response(events: list[ParsedMessageStreamEvent[None]], message:
         "text",
         "content_block_stop",
         "message_delta",
+        "message_stop",
     ]
 
 
@@ -164,6 +165,7 @@ def assert_tool_use_response(events: list[ParsedMessageStreamEvent[None]], messa
         "input_json",
         "content_block_stop",
         "message_delta",
+        "message_stop",
     ]
 
 
@@ -184,6 +186,7 @@ def assert_server_tool_use_response(events: list[ParsedMessageStreamEvent[None]]
         "text",
         "content_block_stop",
         "message_delta",
+        "message_stop",
     ]
 
     server_tool_use = message.content[0]
